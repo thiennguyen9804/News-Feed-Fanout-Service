@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class MySqlUserSettingsReaderTest {
+class PostgreSqlUserSettingsReaderTest {
     @Mock
     private UserSettingsRepository repository;
 
@@ -28,7 +28,7 @@ class MySqlUserSettingsReaderTest {
 
         assertEquals(
                 List.of("public", "missing"),
-                new MySqlUserSettingsReader(repository)
+                new PostgreSqlUserSettingsReader(repository)
                         .filterEligibleRecipients(recipientIds, "author")
         );
     }
@@ -44,7 +44,7 @@ class MySqlUserSettingsReaderTest {
 
         assertEquals(
                 recipientIds,
-                new MySqlUserSettingsReader(repository).filterEligibleRecipients(recipientIds, "author")
+                new PostgreSqlUserSettingsReader(repository).filterEligibleRecipients(recipientIds, "author")
         );
     }
 }

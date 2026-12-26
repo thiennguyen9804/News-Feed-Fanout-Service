@@ -7,11 +7,11 @@ import org.springframework.stereotype.Component;
 import javax.sql.DataSource;
 import java.sql.Connection;
 
-@Component("fanoutMySql")
-public class MySqlReadinessHealthIndicator implements HealthIndicator {
+@Component("fanoutPostgreSql")
+public class PostgreSqlReadinessHealthIndicator implements HealthIndicator {
     private final DataSource dataSource;
 
-    public MySqlReadinessHealthIndicator(DataSource dataSource) {
+    public PostgreSqlReadinessHealthIndicator(DataSource dataSource) {
         this.dataSource = dataSource;
     }
 

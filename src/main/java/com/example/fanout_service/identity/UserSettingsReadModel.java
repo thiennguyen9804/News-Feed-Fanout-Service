@@ -16,6 +16,7 @@ import java.util.Set;
 @Table(name = "user_settings")
 public class UserSettingsReadModel {
     @Id
+    @Column(name = "user_id")
     private String userId;
 
     @ElementCollection(fetch = FetchType.EAGER)
@@ -28,6 +29,7 @@ public class UserSettingsReadModel {
     @Column(name = "blocked_user_ids")
     private Set<String> blockedUserIds = new HashSet<>();
 
+    @Column(name = "visibility")
     private String visibility = "public";
 
     protected UserSettingsReadModel() {

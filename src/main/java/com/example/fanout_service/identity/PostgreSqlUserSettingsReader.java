@@ -9,12 +9,12 @@ import java.util.List;
 import java.util.Map;
 
 @Component
-public class MySqlUserSettingsReader implements UserQueryPort {
+public class PostgreSqlUserSettingsReader implements UserQueryPort {
     static final int BATCH_SIZE = 500;
 
     private final UserSettingsRepository settingsRepository;
 
-    public MySqlUserSettingsReader(UserSettingsRepository settingsRepository) {
+    public PostgreSqlUserSettingsReader(UserSettingsRepository settingsRepository) {
         this.settingsRepository = settingsRepository;
     }
 

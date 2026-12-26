@@ -12,7 +12,7 @@ spring:
     neo4j:
       database: ${SPRING_NEO4J_DATABASE:neo4j}
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/newsfeed}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/newsfeed}
     username: ${SPRING_DATASOURCE_USERNAME:newsfeed_readonly}
     password: ${SPRING_DATASOURCE_PASSWORD:}
   jpa:

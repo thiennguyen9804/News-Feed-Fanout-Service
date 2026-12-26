@@ -1,5 +1,6 @@
 package com.example.fanout_service.identity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -8,8 +9,11 @@ import jakarta.persistence.Table;
 @Table(name = "users")
 public class UserReadModel {
     @Id
+    @Column(name = "id")
     private String id;
+    @Column(name = "username")
     private String username;
+    @Column(name = "avatar_url")
     private String avatarUrl;
 
     protected UserReadModel() {
