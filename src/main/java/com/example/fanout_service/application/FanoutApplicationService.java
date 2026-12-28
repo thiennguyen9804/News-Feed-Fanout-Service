@@ -4,25 +4,18 @@ import com.example.fanout_service.messaging.FanoutPostToUserMessage;
 import com.example.fanout_service.messaging.PostPublishedMessage;
 import com.example.fanout_service.ports.SocialGraphPort;
 import com.example.fanout_service.ports.UserQueryPort;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class FanoutApplicationService {
     private final SocialGraphPort socialGraphPort;
     private final UserQueryPort userQueryPort;
     private final FanoutTaskPublisher taskPublisher;
 
-    public FanoutApplicationService(
-            SocialGraphPort socialGraphPort,
-            UserQueryPort userQueryPort,
-            FanoutTaskPublisher taskPublisher
-    ) {
-        this.socialGraphPort = socialGraphPort;
-        this.userQueryPort = userQueryPort;
-        this.taskPublisher = taskPublisher;
-    }
 
     public void onPostPublished(PostPublishedMessage event) {
         if (socialGraphPort.isCelebrity(event.authorId())) {

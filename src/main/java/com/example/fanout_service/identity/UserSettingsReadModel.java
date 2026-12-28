@@ -8,12 +8,19 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.util.HashSet;
 import java.util.Set;
 
+@Getter
 @Entity
 @Table(name = "user_settings")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
 public class UserSettingsReadModel {
     @Id
     @Column(name = "user_id")
@@ -32,34 +39,4 @@ public class UserSettingsReadModel {
     @Column(name = "visibility")
     private String visibility = "public";
 
-    protected UserSettingsReadModel() {
-    }
-
-    public UserSettingsReadModel(
-            String userId,
-            Set<String> mutedUserIds,
-            Set<String> blockedUserIds,
-            String visibility
-    ) {
-        this.userId = userId;
-        this.mutedUserIds = mutedUserIds == null ? new HashSet<>() : new HashSet<>(mutedUserIds);
-        this.blockedUserIds = blockedUserIds == null ? new HashSet<>() : new HashSet<>(blockedUserIds);
-        this.visibility = visibility == null || visibility.isBlank() ? "public" : visibility;
-    }
-
-    public String getUserId() {
-        return userId;
-    }
-
-    public Set<String> getMutedUserIds() {
-        return mutedUserIds;
-    }
-
-    public Set<String> getBlockedUserIds() {
-        return blockedUserIds;
-    }
-
-    public String getVisibility() {
-        return visibility;
-    }
 }

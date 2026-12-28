@@ -1,5 +1,6 @@
 package com.example.fanout_service.health;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.boot.health.contributor.Health;
@@ -7,12 +8,10 @@ import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.stereotype.Component;
 
 @Component("fanoutRabbit")
+@RequiredArgsConstructor
 public class FanoutReadinessHealthIndicator implements HealthIndicator {
     private final ConnectionFactory connectionFactory;
 
-    public FanoutReadinessHealthIndicator(ConnectionFactory connectionFactory) {
-        this.connectionFactory = connectionFactory;
-    }
 
     @Override
     public Health health() {

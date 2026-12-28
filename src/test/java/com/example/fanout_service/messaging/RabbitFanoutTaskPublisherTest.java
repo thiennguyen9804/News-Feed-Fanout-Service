@@ -1,5 +1,6 @@
 package com.example.fanout_service.messaging;
 
+import com.example.fanout_service.config.FanoutRabbitProperties;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.connection.CorrelationData;
@@ -14,6 +15,12 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 
 class RabbitFanoutTaskPublisherTest {
+    private static FanoutRabbitProperties properties(Duration timeout) {
+        FanoutRabbitProperties properties = new FanoutRabbitProperties();
+        properties.setDeliveryQueue("fanout.delivery");
+        properties.setConfirmTimeout(timeout);
+        return properties;
+    }
     @Test
     void returnsOnlyAfterBrokerConfirmsTask() {
         RabbitTemplate rabbitTemplate = mock(RabbitTemplate.class);
@@ -28,14 +35,13 @@ class RabbitFanoutTaskPublisherTest {
                 any(CorrelationData.class)
         );
 
-        new RabbitFanoutTaskPublisher(rabbitTemplate, "fanout.delivery", Duration.ofSeconds(1))
+        new RabbitFanoutTaskPublisher(rabbitTemplate, properties(Duration.ofSeconds(1)))
                 .publish(new FanoutPostToUserMessage(
                         "post-1",
                         "recipient-1",
                         java.time.OffsetDateTime.parse("2026-12-25T10:15:30Z")
                 ));
     }
-
     @Test
     void failsWhenBrokerRejectsTask() {
         RabbitTemplate rabbitTemplate = mock(RabbitTemplate.class);
@@ -52,7 +58,7 @@ class RabbitFanoutTaskPublisherTest {
 
         assertThrows(
                 AmqpException.class,
-                () -> new RabbitFanoutTaskPublisher(rabbitTemplate, "fanout.delivery", Duration.ofSeconds(1))
+                () -> new RabbitFanoutTaskPublisher(rabbitTemplate, properties(Duration.ofSeconds(1)))
                         .publish(new FanoutPostToUserMessage(
                                 "post-1",
                                 "recipient-1",
@@ -60,14 +66,13 @@ class RabbitFanoutTaskPublisherTest {
                         ))
         );
     }
-
     @Test
     void failsWhenBrokerDoesNotConfirmBeforeTimeout() {
         RabbitTemplate rabbitTemplate = mock(RabbitTemplate.class);
 
         assertThrows(
                 AmqpException.class,
-                () -> new RabbitFanoutTaskPublisher(rabbitTemplate, "fanout.delivery", Duration.ofMillis(1))
+                () -> new RabbitFanoutTaskPublisher(rabbitTemplate, properties(Duration.ofMillis(1)))
                         .publish(new FanoutPostToUserMessage(
                                 "post-1",
                                 "recipient-1",

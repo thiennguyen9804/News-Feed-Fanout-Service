@@ -1,5 +1,7 @@
 package com.example.fanout_service.graph;
 
+import com.example.fanout_service.config.FanoutDecisionProperties;
+
 import org.junit.jupiter.api.Test;
 import org.neo4j.driver.Driver;
 import org.neo4j.driver.Record;
@@ -25,6 +27,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class Neo4jSocialGraphReaderTest {
+    private static FanoutDecisionProperties properties() {
+        FanoutDecisionProperties properties = new FanoutDecisionProperties();
+        properties.setCelebrityThreshold(10000);
+        return properties;
+    }
     @Test
     void countAtThresholdIsCelebrityAndUsesIncomingDirection() {
         Driver driver = mock(Driver.class);
@@ -47,9 +54,8 @@ class Neo4jSocialGraphReaderTest {
         when(result.single()).thenReturn(record);
         when(record.get("followerCount")).thenReturn(value);
 
-        assertTrue(new Neo4jSocialGraphReader(driver, 10000).isCelebrity("author"));
+        assertTrue(new Neo4jSocialGraphReader(driver, properties()).isCelebrity("author"));
     }
-
     @Test
     void ordinaryAuthorReturnsFollowerIds() {
         Driver driver = mock(Driver.class);
@@ -76,7 +82,7 @@ class Neo4jSocialGraphReaderTest {
 
         assertEquals(
                 List.of("follower-1"),
-                new Neo4jSocialGraphReader(driver, 10000).getFollowerIds("author")
+                new Neo4jSocialGraphReader(driver, properties()).getFollowerIds("author")
         );
     }
 }

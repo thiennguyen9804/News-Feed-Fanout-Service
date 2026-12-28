@@ -1,5 +1,6 @@
 package com.example.fanout_service.identity;
 
+import lombok.RequiredArgsConstructor;
 import com.example.fanout_service.ports.UserQueryPort;
 import org.springframework.stereotype.Component;
 
@@ -9,14 +10,12 @@ import java.util.List;
 import java.util.Map;
 
 @Component
+@RequiredArgsConstructor
 public class PostgreSqlUserSettingsReader implements UserQueryPort {
     static final int BATCH_SIZE = 500;
 
     private final UserSettingsRepository settingsRepository;
 
-    public PostgreSqlUserSettingsReader(UserSettingsRepository settingsRepository) {
-        this.settingsRepository = settingsRepository;
-    }
 
     @Override
     public List<String> filterEligibleRecipients(List<String> recipientIds, String authorId) {

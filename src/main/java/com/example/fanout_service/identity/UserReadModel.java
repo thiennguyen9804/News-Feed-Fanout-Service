@@ -4,10 +4,16 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.*;
 
 @Entity
 @Table(name = "users")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
+@Getter
+@Setter
 public class UserReadModel {
+    @Getter
     @Id
     @Column(name = "id")
     private String id;
@@ -16,16 +22,4 @@ public class UserReadModel {
     @Column(name = "avatar_url")
     private String avatarUrl;
 
-    protected UserReadModel() {
-    }
-
-    public UserReadModel(String id, String username, String avatarUrl) {
-        this.id = id;
-        this.username = username;
-        this.avatarUrl = avatarUrl;
-    }
-
-    public String getId() {
-        return id;
-    }
 }

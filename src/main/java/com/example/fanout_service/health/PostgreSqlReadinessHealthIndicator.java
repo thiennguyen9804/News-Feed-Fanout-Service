@@ -1,5 +1,6 @@
 package com.example.fanout_service.health;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.boot.health.contributor.Health;
 import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.stereotype.Component;
@@ -8,12 +9,10 @@ import javax.sql.DataSource;
 import java.sql.Connection;
 
 @Component("fanoutPostgreSql")
+@RequiredArgsConstructor
 public class PostgreSqlReadinessHealthIndicator implements HealthIndicator {
     private final DataSource dataSource;
 
-    public PostgreSqlReadinessHealthIndicator(DataSource dataSource) {
-        this.dataSource = dataSource;
-    }
 
     @Override
     public Health health() {

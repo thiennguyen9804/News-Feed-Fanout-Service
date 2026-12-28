@@ -16,12 +16,14 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME:newsfeed_readonly}
     password: ${SPRING_DATASOURCE_PASSWORD:}
   jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
       ddl-auto: none
     open-in-view: false
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
     port: ${RABBITMQ_PORT:5672}
+    virtual-host: ${RABBITMQ_VIRTUAL_HOST:/}
     username: ${RABBITMQ_USERNAME}
     password: ${RABBITMQ_PASSWORD}
     publisher-confirm-type: correlated
@@ -55,3 +57,6 @@ management:
     health:
       probes:
         enabled: true
+newsfeed:
+  fanout:
+    celebrity-threshold: ${FANOUT_CELEBRITY_THRESHOLD:10000}
