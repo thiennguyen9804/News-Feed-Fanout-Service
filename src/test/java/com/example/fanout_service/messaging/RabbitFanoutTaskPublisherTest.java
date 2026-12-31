@@ -21,6 +21,7 @@ class RabbitFanoutTaskPublisherTest {
         properties.setConfirmTimeout(timeout);
         return properties;
     }
+
     @Test
     void returnsOnlyAfterBrokerConfirmsTask() {
         RabbitTemplate rabbitTemplate = mock(RabbitTemplate.class);
@@ -42,6 +43,7 @@ class RabbitFanoutTaskPublisherTest {
                         java.time.OffsetDateTime.parse("2026-12-25T10:15:30Z")
                 ));
     }
+
     @Test
     void failsWhenBrokerRejectsTask() {
         RabbitTemplate rabbitTemplate = mock(RabbitTemplate.class);
@@ -66,6 +68,7 @@ class RabbitFanoutTaskPublisherTest {
                         ))
         );
     }
+
     @Test
     void failsWhenBrokerDoesNotConfirmBeforeTimeout() {
         RabbitTemplate rabbitTemplate = mock(RabbitTemplate.class);

@@ -1,7 +1,7 @@
 package com.example.fanout_service.messaging;
 
-import lombok.RequiredArgsConstructor;
 import com.example.fanout_service.application.FanoutApplicationService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;

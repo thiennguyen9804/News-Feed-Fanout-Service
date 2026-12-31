@@ -11,6 +11,9 @@ spring:
   data:
     neo4j:
       database: ${SPRING_NEO4J_DATABASE:neo4j}
+  flyway:
+    enabled: ${DATABASE_MIGRATIONS_ENABLED:true}
+    locations: classpath:db/migration
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/newsfeed}
     username: ${SPRING_DATASOURCE_USERNAME:newsfeed_readonly}
@@ -60,3 +63,8 @@ management:
 newsfeed:
   fanout:
     celebrity-threshold: ${FANOUT_CELEBRITY_THRESHOLD:10000}
+
+org:
+  neo4j:
+    migrations:
+      enabled: ${DATABASE_MIGRATIONS_ENABLED:true}

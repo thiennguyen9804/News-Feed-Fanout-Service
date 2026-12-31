@@ -1,7 +1,7 @@
 package com.example.fanout_service.identity;
 
-import lombok.RequiredArgsConstructor;
 import com.example.fanout_service.ports.UserQueryPort;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;

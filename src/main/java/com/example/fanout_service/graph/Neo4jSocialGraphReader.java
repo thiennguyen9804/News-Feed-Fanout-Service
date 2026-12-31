@@ -22,9 +22,9 @@ public class Neo4jSocialGraphReader implements SocialGraphPort {
         try (Session session = driver.session()) {
             count = session.executeRead(transaction -> transaction.run(
                     """
-                    MATCH (:User {id: $authorId})<-[:FOLLOWS]-(:User)
-                    RETURN count(*) AS followerCount
-                    """,
+                            MATCH (:User {id: $authorId})<-[:FOLLOWS]-(:User)
+                            RETURN count(*) AS followerCount
+                            """,
                     Map.of("authorId", authorId)
             ).single().get("followerCount").asLong());
         }
@@ -36,9 +36,9 @@ public class Neo4jSocialGraphReader implements SocialGraphPort {
         try (Session session = driver.session()) {
             return session.executeRead(transaction -> transaction.run(
                     """
-                    MATCH (follower:User)-[:FOLLOWS]->(:User {id: $authorId})
-                    RETURN follower.id AS followerId
-                    """,
+                            MATCH (follower:User)-[:FOLLOWS]->(:User {id: $authorId})
+                            RETURN follower.id AS followerId
+                            """,
                     Map.of("authorId", authorId)
             ).list(record -> record.get("followerId").asString()));
         }

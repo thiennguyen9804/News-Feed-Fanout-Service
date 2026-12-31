@@ -14,8 +14,8 @@ import org.springframework.data.neo4j.repository.config.EnableNeo4jRepositories;
 @EnableJpaRepositories(basePackages = "com.example.fanout_service.identity")
 public class FanoutServiceApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(FanoutServiceApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(FanoutServiceApplication.class, args);
+    }
 
 }
