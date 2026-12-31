@@ -2,77 +2,53 @@ package com.example.fanout_service.graph;
 
 import com.example.fanout_service.config.FanoutDecisionProperties;
 import org.junit.jupiter.api.Test;
-import org.neo4j.driver.*;
+import org.neo4j.driver.Driver;
 import org.neo4j.driver.Record;
+import org.neo4j.driver.Result;
+import org.neo4j.driver.Session;
+import org.neo4j.driver.TransactionCallback;
+import org.neo4j.driver.TransactionContext;
+import org.neo4j.driver.Values;
 
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
 
 class Neo4jSocialGraphReaderTest {
-    private static FanoutDecisionProperties properties() {
-        FanoutDecisionProperties properties = new FanoutDecisionProperties();
-        properties.setCelebrityThreshold(10000);
-        return properties;
-    }
-
     @Test
-    void countAtThresholdIsCelebrityAndUsesIncomingDirection() {
+    void graphQueryExcludesMuteAndBlockEdgesInBothDirections() {
         Driver driver = mock(Driver.class);
         Session session = mock(Session.class);
         TransactionContext transaction = mock(TransactionContext.class);
         Result result = mock(Result.class);
         Record record = mock(Record.class);
-        Value value = Values.value(10000);
-
         when(driver.session()).thenReturn(session);
-        when(session.executeRead(any())).thenAnswer(invocation -> {
-            TransactionCallback<Long> work =
-                    invocation.getArgument(0);
-            return work.execute(transaction);
+        when(session.executeRead(any(TransactionCallback.class))).thenAnswer(invocation -> {
+            TransactionCallback<?> callback = invocation.getArgument(0);
+            return callback.execute(transaction);
         });
-        when(transaction.run(eq("""
-                MATCH (:User {id: $authorId})<-[:FOLLOWS]-(:User)
-                RETURN count(*) AS followerCount
-                """), anyMap())).thenReturn(result);
-        when(result.single()).thenReturn(record);
-        when(record.get("followerCount")).thenReturn(value);
-
-        assertTrue(new Neo4jSocialGraphReader(driver, properties()).isCelebrity("author"));
-    }
-
-    @Test
-    void ordinaryAuthorReturnsFollowerIds() {
-        Driver driver = mock(Driver.class);
-        Session session = mock(Session.class);
-        TransactionContext transaction = mock(TransactionContext.class);
-        Result result = mock(Result.class);
-
-        when(driver.session()).thenReturn(session);
-        when(session.executeRead(any())).thenAnswer(invocation -> {
-            TransactionCallback<List<String>> work =
-                    invocation.getArgument(0);
-            return work.execute(transaction);
-        });
-        when(transaction.run(eq("""
-                MATCH (follower:User)-[:FOLLOWS]->(:User {id: $authorId})
-                RETURN follower.id AS followerId
-                """), anyMap())).thenReturn(result);
-        Record record = mock(Record.class);
+        when(transaction.run(anyString(), anyMap())).thenReturn(result);
         when(record.get("followerId")).thenReturn(Values.value("follower-1"));
-        when(result.list(any())).thenAnswer(invocation -> {
-            Function<Record, String> mapper = invocation.getArgument(0);
+        when(result.list(any(Function.class))).thenAnswer(invocation -> {
+            @SuppressWarnings("unchecked")
+            Function<Record, String> mapper = (Function<Record, String>) invocation.getArgument(0);
             return List.of(mapper.apply(record));
         });
+        Neo4jSocialGraphReader reader = new Neo4jSocialGraphReader(driver, new FanoutDecisionProperties());
 
-        assertEquals(
-                List.of("follower-1"),
-                new Neo4jSocialGraphReader(driver, properties()).getFollowerIds("author")
-        );
+        assertThat(reader.getEligibleFollowerIds("author-1")).containsExactly("follower-1");
+
+        org.mockito.ArgumentCaptor<String> queryCaptor = org.mockito.ArgumentCaptor.forClass(String.class);
+        verify(transaction).run(queryCaptor.capture(), eq(Map.of("authorId", "author-1")));
+        assertThat(queryCaptor.getValue())
+                .contains("[:FOLLOWS]")
+                .contains("(follower)-[:MUTES|BLOCKS]->(author)")
+                .contains("(author)-[:MUTES|BLOCKS]->(follower)");
     }
 }

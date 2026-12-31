@@ -32,11 +32,17 @@ public class Neo4jSocialGraphReader implements SocialGraphPort {
     }
 
     @Override
-    public List<String> getFollowerIds(String authorId) {
+    public List<String> getEligibleFollowerIds(String authorId) {
         try (Session session = driver.session()) {
             return session.executeRead(transaction -> transaction.run(
                     """
-                            MATCH (follower:User)-[:FOLLOWS]->(:User {id: $authorId})
+                            MATCH (follower:User)-[:FOLLOWS]->(author:User {id: $authorId})
+                            WHERE NOT EXISTS {
+                                MATCH (follower)-[:MUTES|BLOCKS]->(author)
+                            }
+                            AND NOT EXISTS {
+                                MATCH (author)-[:MUTES|BLOCKS]->(follower)
+                            }
                             RETURN follower.id AS followerId
                             """,
                     Map.of("authorId", authorId)

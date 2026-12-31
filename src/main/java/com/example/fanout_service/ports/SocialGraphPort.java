@@ -5,5 +5,5 @@ import java.util.List;
 public interface SocialGraphPort {
     boolean isCelebrity(String authorId);
 
-    List<String> getFollowerIds(String authorId);
+    List<String> getEligibleFollowerIds(String authorId);
 }

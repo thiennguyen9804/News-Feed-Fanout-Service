@@ -1,50 +1,60 @@
 package com.example.fanout_service.identity;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Collection;
 import java.util.List;
-import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.when;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.Mockito.*;
 
-@ExtendWith(MockitoExtension.class)
 class PostgreSqlUserSettingsReaderTest {
-    @Mock
     private UserSettingsRepository repository;
+    private PostgreSqlUserSettingsReader reader;
 
-    @Test
-    void filtersMutedBlockedPrivateAndMissingSettings() {
-        List<String> recipientIds = List.of("public", "muted", "blocked", "private", "missing");
-        when(repository.findAllByUserIdIn(recipientIds)).thenReturn(List.of(
-                new UserSettingsReadModel("public", Set.of(), Set.of(), "public"),
-                new UserSettingsReadModel("muted", Set.of("author"), Set.of(), "public"),
-                new UserSettingsReadModel("blocked", Set.of(), Set.of("author"), "public"),
-                new UserSettingsReadModel("private", Set.of(), Set.of(), "PRIVATE")
-        ));
-
-        assertEquals(
-                List.of("public", "missing"),
-                new PostgreSqlUserSettingsReader(repository)
-                        .filterEligibleRecipients(recipientIds, "author")
-        );
+    @BeforeEach
+    void setUp() {
+        repository = mock(UserSettingsRepository.class);
+        reader = new PostgreSqlUserSettingsReader(repository);
     }
 
     @Test
-    void readsRecipientIdsInBoundedBatches() {
-        List<String> recipientIds = java.util.stream.IntStream.range(0, 501)
-                .mapToObj(index -> "user-" + index)
+    void filtersPrivateVisibilityButKeepsPublicAndMissingSettings() {
+        when(repository.findAllByUserIdIn(anyCollection())).thenReturn(List.of(
+                new UserSettingsReadModel("private", "PRIVATE"),
+                new UserSettingsReadModel("public", "public")
+        ));
+
+        List<String> visible = reader.filterVisibleRecipients(
+                List.of("private", "public", "missing-settings"));
+
+        assertThat(visible).containsExactly("public", "missing-settings");
+    }
+
+    @Test
+    void returnsEmptyWithoutQueryingRepositoryForEmptyInput() {
+        assertThat(reader.filterVisibleRecipients(List.of())).isEmpty();
+
+        verifyNoInteractions(repository);
+    }
+
+    @Test
+    void splitsLargeRecipientListsIntoBatchesOfFiveHundred() {
+        when(repository.findAllByUserIdIn(anyCollection())).thenReturn(List.of());
+        List<String> recipients = java.util.stream.IntStream.range(0, 501)
+                .mapToObj(index -> "follower-" + index)
                 .toList();
 
-        when(repository.findAllByUserIdIn(recipientIds.subList(0, 500))).thenReturn(List.of());
-        when(repository.findAllByUserIdIn(recipientIds.subList(500, 501))).thenReturn(List.of());
+        List<String> visible = reader.filterVisibleRecipients(recipients);
 
-        assertEquals(
-                recipientIds,
-                new PostgreSqlUserSettingsReader(repository).filterEligibleRecipients(recipientIds, "author")
-        );
+        assertThat(visible).containsExactlyElementsOf(recipients);
+        @SuppressWarnings("unchecked")
+        org.mockito.ArgumentCaptor<Collection<String>> batchCaptor =
+                (org.mockito.ArgumentCaptor<Collection<String>>) (org.mockito.ArgumentCaptor<?>)
+                        org.mockito.ArgumentCaptor.forClass(Collection.class);
+        verify(repository, times(2)).findAllByUserIdIn(batchCaptor.capture());
+        assertThat(batchCaptor.getAllValues()).extracting(Collection::size).containsExactly(500, 1);
     }
 }

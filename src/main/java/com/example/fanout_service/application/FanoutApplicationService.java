@@ -22,8 +22,8 @@ public class FanoutApplicationService {
             return;
         }
 
-        List<String> followers = socialGraphPort.getFollowerIds(event.authorId());
-        List<String> eligibleRecipients = userQueryPort.filterEligibleRecipients(followers, event.authorId());
+        List<String> followers = socialGraphPort.getEligibleFollowerIds(event.authorId());
+        List<String> eligibleRecipients = userQueryPort.filterVisibleRecipients(followers);
         for (String recipientId : eligibleRecipients) {
             taskPublisher.publish(new FanoutPostToUserMessage(
                     event.postId(),

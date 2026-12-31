@@ -8,11 +8,11 @@
         <version>4.2.1</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
-    <groupId>com.example</groupId>
+    <groupId>com.example.newsfeed</groupId>
     <artifactId>fanout_service</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>Fanout Service</name>
-    <description>Fanout Service</description>
+    <description>News Feed System - Fanout Service</description>
     <url/>
     <licenses>
         <license/>

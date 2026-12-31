@@ -18,7 +18,7 @@ public class PostgreSqlUserSettingsReader implements UserQueryPort {
 
 
     @Override
-    public List<String> filterEligibleRecipients(List<String> recipientIds, String authorId) {
+    public List<String> filterVisibleRecipients(List<String> recipientIds) {
         if (recipientIds == null || recipientIds.isEmpty()) {
             return List.of();
         }
@@ -39,9 +39,7 @@ public class PostgreSqlUserSettingsReader implements UserQueryPort {
                 eligible.add(recipientId);
                 continue;
             }
-            if (settings.getMutedUserIds().contains(authorId)
-                    || settings.getBlockedUserIds().contains(authorId)
-                    || "private".equalsIgnoreCase(settings.getVisibility())) {
+            if ("private".equalsIgnoreCase(settings.getVisibility())) {
                 continue;
             }
             eligible.add(recipientId);

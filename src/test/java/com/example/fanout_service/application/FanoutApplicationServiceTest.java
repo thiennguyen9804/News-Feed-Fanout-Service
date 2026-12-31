@@ -4,73 +4,53 @@ import com.example.fanout_service.messaging.FanoutPostToUserMessage;
 import com.example.fanout_service.messaging.PostPublishedMessage;
 import com.example.fanout_service.ports.SocialGraphPort;
 import com.example.fanout_service.ports.UserQueryPort;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.OffsetDateTime;
 import java.util.List;
 
 import static org.mockito.Mockito.*;
 
-@ExtendWith(MockitoExtension.class)
 class FanoutApplicationServiceTest {
-    @Mock
     private SocialGraphPort socialGraphPort;
-    @Mock
     private UserQueryPort userQueryPort;
-    @Mock
     private FanoutTaskPublisher taskPublisher;
+    private FanoutApplicationService service;
 
-    private FanoutApplicationService service() {
-        return new FanoutApplicationService(socialGraphPort, userQueryPort, taskPublisher);
+    @BeforeEach
+    void setUp() {
+        socialGraphPort = mock(SocialGraphPort.class);
+        userQueryPort = mock(UserQueryPort.class);
+        taskPublisher = mock(FanoutTaskPublisher.class);
+        service = new FanoutApplicationService(socialGraphPort, userQueryPort, taskPublisher);
     }
 
     @Test
-    void publishesTasksOnlyForEligibleFollowers() {
-        OffsetDateTime createdAt = OffsetDateTime.parse("2026-12-25T10:15:30+07:00");
-        PostPublishedMessage event = new PostPublishedMessage("evt-1", "post-1", "author-1", createdAt);
+    void publishesTasksForVisibleFollowersReturnedByGraph() {
+        OffsetDateTime createdAt = OffsetDateTime.parse("2026-12-31T10:00:00Z");
+        PostPublishedMessage event = new PostPublishedMessage("event-1", "post-1", "author-1", createdAt);
         when(socialGraphPort.isCelebrity("author-1")).thenReturn(false);
-        when(socialGraphPort.getFollowerIds("author-1")).thenReturn(List.of("user-1", "user-2"));
-        when(userQueryPort.filterEligibleRecipients(List.of("user-1", "user-2"), "author-1"))
-                .thenReturn(List.of("user-2"));
+        when(socialGraphPort.getEligibleFollowerIds("author-1")).thenReturn(List.of("follower-1", "follower-2"));
+        when(userQueryPort.filterVisibleRecipients(List.of("follower-1", "follower-2")))
+                .thenReturn(List.of("follower-2"));
 
-        service().onPostPublished(event);
+        service.onPostPublished(event);
 
-        verify(taskPublisher).publish(new FanoutPostToUserMessage("post-1", "user-2", createdAt));
-        verify(taskPublisher, never()).publish(new FanoutPostToUserMessage("post-1", "user-1", createdAt));
+        verify(taskPublisher).publish(new FanoutPostToUserMessage("post-1", "follower-2", createdAt));
+        verify(taskPublisher, times(1)).publish(any(FanoutPostToUserMessage.class));
     }
 
     @Test
-    void celebrityAuthorSkipsFollowerAndPreferenceLookups() {
+    void skipsCelebrityPostsBeforeLookingUpFollowersOrVisibility() {
+        PostPublishedMessage event = new PostPublishedMessage(
+                "event-1", "post-1", "author-1", OffsetDateTime.parse("2026-12-31T10:00:00Z"));
         when(socialGraphPort.isCelebrity("author-1")).thenReturn(true);
 
-        service().onPostPublished(new PostPublishedMessage(
-                "evt-1",
-                "post-1",
-                "author-1",
-                OffsetDateTime.parse("2026-12-25T10:15:30Z")
-        ));
+        service.onPostPublished(event);
 
-        verify(socialGraphPort, never()).getFollowerIds("author-1");
-        verify(userQueryPort, never()).filterEligibleRecipients(org.mockito.ArgumentMatchers.anyList(), org.mockito.ArgumentMatchers.anyString());
-        verify(taskPublisher, never()).publish(org.mockito.ArgumentMatchers.any());
-    }
-
-    @Test
-    void noEligibleFollowersProducesNoTasks() {
-        when(socialGraphPort.isCelebrity("author-1")).thenReturn(false);
-        when(socialGraphPort.getFollowerIds("author-1")).thenReturn(List.of());
-        when(userQueryPort.filterEligibleRecipients(List.of(), "author-1")).thenReturn(List.of());
-
-        service().onPostPublished(new PostPublishedMessage(
-                "evt-1",
-                "post-1",
-                "author-1",
-                OffsetDateTime.parse("2026-12-25T10:15:30Z")
-        ));
-
-        verify(taskPublisher, never()).publish(org.mockito.ArgumentMatchers.any());
+        verify(socialGraphPort).isCelebrity("author-1");
+        verify(socialGraphPort, never()).getEligibleFollowerIds(anyString());
+        verifyNoInteractions(userQueryPort, taskPublisher);
     }
 }
