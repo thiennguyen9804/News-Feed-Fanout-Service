@@ -21,8 +21,6 @@ spring:
 
 fanout:
   rabbitmq:
-    post-published-queue: fanout.post-published-test
-    post-published-dead-letter-queue: fanout.post-published-test.dlq
     delivery-queue: fanout.delivery-test
     delivery-dead-letter-queue: fanout.delivery-test.dlq
     confirm-timeout: 5s

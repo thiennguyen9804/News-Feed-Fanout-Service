@@ -45,8 +45,6 @@ spring:
 
 fanout:
   rabbitmq:
-    post-published-queue: ${FANOUT_POST_PUBLISHED_QUEUE:fanout.post-published}
-    post-published-dead-letter-queue: ${FANOUT_POST_PUBLISHED_DLQ:fanout.post-published.dlq}
     delivery-queue: ${FANOUT_DELIVERY_QUEUE:fanout.delivery}
     delivery-dead-letter-queue: ${FANOUT_DELIVERY_DLQ:fanout.delivery.dlq}
     confirm-timeout: ${FANOUT_RABBITMQ_CONFIRM_TIMEOUT:5s}
